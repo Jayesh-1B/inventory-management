@@ -35,5 +35,15 @@ recent_transactions = load_json_file('transactions.json')
 # Load purchase orders
 purchase_orders = load_json_file('purchase_orders.json')
 
+# Runtime-only store for orders submitted via POST /api/restock-orders.
+# This is a DELIBERATE exception to the "don't mutate global data" guidance in
+# CLAUDE.md: this list is meant to be appended to at runtime and meant to reset
+# on restart, matching the documented "changes don't persist" behaviour.
+# It is intentionally NOT backed by a JSON file - a file whose only content is
+# an empty array implies a persistence guarantee that does not exist.
+# Mutate in place only (.append / .clear); never rebind this name, because
+# main.py holds its own reference to this exact list object.
+restock_orders = []
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data

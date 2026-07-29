@@ -83,6 +83,38 @@ class TestDemandEndpoints:
                 assert item["trend"].lower() == "stable", \
                     f"New item {item['item_name']} should have stable trend"
 
+    def test_demand_forecast_has_restocking_fields(self, client):
+        """Test that forecasts expose the unit cost and lead time used for restocking.
+
+        This guards a silent failure mode: /api/demand declares
+        response_model=List[DemandForecast], so FastAPI strips any field the model
+        does not declare. If unit_cost is added to the JSON fixture but not to the
+        model, the endpoint still returns 200 and the frontend silently receives
+        forecasts with no prices.
+        """
+        response = client.get("/api/demand")
+        data = response.json()
+
+        for forecast in data:
+            assert "unit_cost" in forecast, \
+                f"{forecast['item_sku']} is missing unit_cost"
+            assert "lead_time_days" in forecast, \
+                f"{forecast['item_sku']} is missing lead_time_days"
+            assert isinstance(forecast["unit_cost"], (int, float))
+            assert isinstance(forecast["lead_time_days"], int)
+            assert forecast["unit_cost"] > 0
+            assert forecast["lead_time_days"] > 0
+
+    def test_demand_forecast_lead_times_reasonable(self, client):
+        """Test that forecast lead times fall in a plausible range."""
+        response = client.get("/api/demand")
+        data = response.json()
+
+        for forecast in data:
+            assert 1 <= forecast["lead_time_days"] <= 120, \
+                f"{forecast['item_sku']} has an implausible lead time of " \
+                f"{forecast['lead_time_days']} days"
+
 
 class TestBacklogEndpoints:
     """Test suite for backlog endpoints."""

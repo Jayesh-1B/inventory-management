@@ -74,6 +74,9 @@ export const api = {
     return response.data
   },
 
+  // NOTE: the /tasks and /purchase-orders methods below have no corresponding
+  // route on the server, so every call returns 404. They predate this file's
+  // current backend; do not copy them as examples.
   async getTasks() {
     const response = await axios.get(`${API_BASE_URL}/tasks`)
     return response.data
@@ -101,6 +104,16 @@ export const api = {
 
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
+    return response.data
+  },
+
+  async getRestockOrders() {
+    const response = await axios.get(`${API_BASE_URL}/restock-orders`)
+    return response.data
+  },
+
+  async createRestockOrder(orderData) {
+    const response = await axios.post(`${API_BASE_URL}/restock-orders`, orderData)
     return response.data
   }
 }
